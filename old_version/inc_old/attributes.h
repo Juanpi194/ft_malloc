@@ -1,6 +1,8 @@
 #ifndef ATTRIBUTES_H
 # define ATTRIBUTES_H
 
+# include "constants.h"
+
 #define MALLOC_COLD				__attribute__((cold))
 #define MALLOC_NONNULL(...)		__attribute__((nonnull))
 #define MALLOC_DEPRECATED		__attribute__((deprecated))
@@ -9,5 +11,6 @@
 #define MALLOC_RETURNS_NONNULL	__attribute__((returns_nonnull))
 #define MALLOC_ALWAYS_INLINE	__attribute__((__always_inline__))
 #define MALLOC_CONSTRUCTOR		__attribute__((constructor))
+#define MALLOC_ALIGNED			__attribute__((aligned(ALIGNMENT)))
 
 #endif
