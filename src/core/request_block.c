@@ -6,11 +6,11 @@
 /*   By: juanp <juanp@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/28 14:11:35 by juanp             #+#    #+#             */
-/*   Updated: 2026/12/28 14:15:56 by juanp            ###   ########.fr       */
+/*   Updated: 2026/12/28 20:51:15 by juanp            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "zones.h"
+#include "core.h"
 
 t_block_header	*request_block(const size_t requested_bytes)
 {
