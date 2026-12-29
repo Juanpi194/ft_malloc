@@ -141,4 +141,20 @@ MALLOC_NONNULL
 void			occupy_block(t_block_header *header,
 	const size_t requested_bytes);
 
+/**
+ * @brief	Looks for the first free block, going through a chain of blocks,
+ * 			that has room for `aligned_bytes`.
+ * @param	first_header	The block where the search starts. Must not be
+ * 			`NULL`.
+ * @param	aligned_bytes	The size needed, already aligned.
+ * @return	The first block that is free and has at least `aligned_bytes` of
+ * 			data, or `NULL` if there is none.
+ * @note	It only reads: the block is not split nor marked as used. The
+ * 			caller does that with `split_block` and `occupy_block`. A block
+ * 			with exactly `aligned_bytes` is valid.
+ */
+MALLOC_NONNULL MALLOC_UNUSED_RESULT
+t_block_header	*search_free_block(t_block_header *first_header,
+	const size_t aligned_bytes);
+
 #endif
