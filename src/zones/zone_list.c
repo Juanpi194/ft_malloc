@@ -6,7 +6,7 @@
 /*   By: juanp <juanp@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/29 10:37:30 by juanp             #+#    #+#             */
-/*   Updated: 2026/12/29 12:00:23 by juanp            ###   ########.fr       */
+/*   Updated: 2026/12/29 13:40:35 by juanp            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,4 +62,22 @@ void					link_new_zone(t_zone_header *new_zone_header)
 	*current = new_zone_header;
 	if (new_zone_header->next)
 		new_zone_header->next->prev = new_zone_header;
+}
+
+t_block_header			*search_free_block_in_zones(const t_zone_type type,
+	const size_t aligned_bytes)
+{
+	t_zone_header	*zone_header;
+	t_block_header	*free_block;
+
+	zone_header = get_zone_head(type);
+	while (zone_header)
+	{
+		free_block = search_free_block(
+			get_first_header_from_zone(zone_header), aligned_bytes);
+		if (free_block)
+			return (free_block);
+		zone_header = zone_header->next;
+	}
+	return (NULL);
 }

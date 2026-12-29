@@ -6,7 +6,7 @@
 /*   By: juanp <juanp@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/28 13:41:11 by juanp             #+#    #+#             */
-/*   Updated: 2026/12/29 11:23:16 by juanp            ###   ########.fr       */
+/*   Updated: 2026/12/29 13:40:39 by juanp            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -104,5 +104,20 @@ t_zone_header	*get_zone_head(const t_zone_type type);
  */
 MALLOC_NONNULL
 void			link_new_zone(t_zone_header *new_zone_header);
+
+/**
+ * @brief	Looks for a free block with room for `aligned_bytes` in the
+ * 			zones of a type, from the lowest address to the highest.
+ * @param	type	The type of the zones where to look.
+ * @param	aligned_bytes	The size needed, already aligned.
+ * @return	The first free block found that has at least `aligned_bytes` of
+ * 			data, or `NULL` if there is none or there are no zones of that
+ * 			type.
+ * @note	It only reads: the block is not split nor marked as used. It is
+ * 			not meant for `LARGE`, as those zones are never reused.
+ */
+MALLOC_UNUSED_RESULT
+t_block_header	*search_free_block_in_zones(const t_zone_type type,
+	const size_t aligned_bytes);
 
 #endif
