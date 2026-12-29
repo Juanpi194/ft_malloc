@@ -1,20 +1,18 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   zones.c                                            :+:      :+:    :+:   */
+/*   zone_utils.c                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: juanp <juanp@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/12/28 13:54:16 by juanp             #+#    #+#             */
-/*   Updated: 2026/12/28 20:42:19 by juanp            ###   ########.fr       */
+/*   Created: 2026/12/29 09:47:28 by juanp             #+#    #+#             */
+/*   Updated: 2026/12/29 10:14:28 by juanp            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include <unistd.h>
 #include <stdint.h>
 #include "zones.h"
-#include "blocks.h"
-#include "constants.h"
 
 t_zone_type	get_zone_type(const size_t aligned_bytes)
 {
@@ -25,7 +23,7 @@ t_zone_type	get_zone_type(const size_t aligned_bytes)
 	return (LARGE);
 }
 
-size_t		get_zone_size(const t_zone_type type, const size_t aligned_bytes)
+size_t		calc_zone_size(const t_zone_type type, const size_t aligned_bytes)
 {
 	size_t	size;
 	long	page_size;
@@ -51,4 +49,9 @@ size_t		get_zone_size(const t_zone_type type, const size_t aligned_bytes)
 	if (size > SIZE_MAX - (page_size - 1))
 		return (ZONE_SIZE_ERROR);
 	return (page_size * (size / page_size + 1));
+}
+
+t_block_header	*get_first_header_from_zone(t_zone_header *zone_header)
+{
+	return ((t_block_header *)(zone_header + 1));
 }

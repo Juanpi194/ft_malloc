@@ -6,7 +6,7 @@
 /*   By: juanp <juanp@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/28 13:41:11 by juanp             #+#    #+#             */
-/*   Updated: 2026/12/28 20:39:19 by juanp            ###   ########.fr       */
+/*   Updated: 2026/12/29 11:23:16 by juanp            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,8 @@
 # define ZONES_H
 
 # include <stddef.h>
+# include <stdint.h>
+# include "blocks.h"
 # include "enums.h"
 # include "attributes.h"
 
@@ -38,7 +40,7 @@ _Static_assert(sizeof(t_zone_header) == 32,
  * 			bigger than `SMALL_MAX`, and `LARGE` otherwise.
  */
 MALLOC_UNUSED_RESULT
-t_zone_type	get_zone_type(const size_t aligned_bytes);
+t_zone_type		get_zone_type(const size_t aligned_bytes);
 
 /**
  * @brief	Calculates the size in bytes of the zone to map for a type,
@@ -54,6 +56,53 @@ t_zone_type	get_zone_type(const size_t aligned_bytes);
  * 			from `sysconf`, and `DEFAULT_PAGE_SIZE` is used if it fails.
  */
 MALLOC_UNUSED_RESULT
-size_t		get_zone_size(const t_zone_type type, const size_t aligned_bytes);
+size_t			calc_zone_size(const t_zone_type type,
+	const size_t aligned_bytes);
+
+/**
+ * @brief	Gets the header of the first block of a zone, which is placed
+ * 			right after the header of the zone.
+ * @param	zone_header	The zone. Must not be `NULL`.
+ * @return	The header of the first block. It is never `NULL`.
+ */
+MALLOC_NONNULL MALLOC_UNUSED_RESULT
+t_block_header	*get_first_header_from_zone(t_zone_header *zone_header);
+
+/**
+ * @brief	Maps a new zone of the given type and leaves it ready to use: its
+ * 			header is initialized and it holds a single free block that
+ * 			takes all the remaining space.
+ * @param	type	The type of the zone.
+ * @param	aligned_bytes	The size of the only block of the zone, already
+ * 			aligned. It is only used when `type` is `LARGE`.
+ * @return	The new zone, or `NULL` if its size does not fit in a `size_t`
+ * 			or if `mmap` fails.
+ * @note	The zone is not linked to any list: the caller has to do it. The
+ * 			caller must also keep the returned pointer, as it is the only way
+ * 			to `munmap` the zone later.
+ */
+MALLOC_UNUSED_RESULT
+t_zone_header	*create_zone(const t_zone_type type,
+	const size_t aligned_bytes);
+
+/**
+ * @brief	Gets the first zone of the list of zones of a type.
+ * @param	type	The type of the zones.
+ * @return	The first zone of the list, which is the one with the lowest
+ * 			address, or `NULL` if there are no zones of that type.
+ */
+MALLOC_UNUSED_RESULT
+t_zone_header	*get_zone_head(const t_zone_type type);
+
+/**
+ * @brief	Adds a zone to the list of zones of its type, keeping the list
+ * 			sorted by increasing address.
+ * @param	new_zone_header	The zone to add. Its `type` decides the list, and
+ * 			its `next` and `prev` are overwritten.
+ * @note	The zone must not be in a list already, and it must not be
+ * 			`NULL`.
+ */
+MALLOC_NONNULL
+void			link_new_zone(t_zone_header *new_zone_header);
 
 #endif
